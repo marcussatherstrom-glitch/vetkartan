@@ -14,6 +14,11 @@ Redirect 301 /search-for /
 Redirect 301 /sitemap_index.xml /sitemap.xml
 Redirect 301 /veterinarer/saknar-du-en-klinik-i-denna-kommun /anslut-klinik/
 Redirect 301 /veterinarer/kommun/software /kommuner/
+Redirect 301 /veterinarer/kommun/dessert /kommuner/
+Redirect 301 /veterinarer/kommun/partners /kommuner/
+Redirect 301 /veterinarer/kommun/nossebro /veterinarer/kommun/essunga/
+Redirect 301 /veterinarer/kommun/hammerdal /veterinarer/kommun/stromsund/
+Redirect 301 /veterinarer/kommun/orbyhus /veterinarer/kommun/tierp/
 Redirect 301 /veterinarer/kommun/saknar-du-en-klinik-i-denna-kommun /kommuner/
 RedirectMatch 301 ^/produkt/.* /butik/
 RedirectMatch 301 ^/listing-pricing-plan/.* /anslut-klinik/
