@@ -102,13 +102,23 @@ def plain(b,n=160):
     t=re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>',' ',clean(b)))).strip()
     return t if len(t)<=n else t[:n].rsplit(' ',1)[0]+'…'
 
+def slugify(t):
+    t=t.lower().replace('å','a').replace('ä','a').replace('ö','o')
+    return re.sub(r'[^a-z0-9]+','-',t).strip('-')
+LSHORT={'Stockholms län':'Stockholm','Södermanlands län':'Södermanland','Östergötlands län':'Östergötland','Jönköpings län':'Jönköping','Kronobergs län':'Kronoberg','Gotlands län':'Gotland','Hallands län':'Halland','Västra Götalands län':'Västra Götaland','Värmlands län':'Värmland','Västmanlands län':'Västmanland','Dalarnas län':'Dalarna','Gävleborgs län':'Gävleborg','Västernorrlands län':'Västernorrland','Jämtlands län':'Jämtland','Västerbottens län':'Västerbotten','Norrbottens län':'Norrbotten'}
+def lan_short(l): return LSHORT.get(l) or re.sub(r' län$','',l)
+LANS={}
+for k in KOM: LANS.setdefault(k['lan'],[]).append(k)
+LURL={l:'/veterinarer/lan/%s/'%slugify(lan_short(l)) for l in LANS}
 def kommun_text(nm,n):
     N=esc(nm)
+    if n: intro=('<p>Då har du kommit rätt! Veterinärkartan.se listar veterinärer och djurkliniker i %(N)s kommun. Här ser du kontaktuppgifter och kan besöka klinikernas webbplatser för att läsa mer, boka tid eller ringa.</p>'
+        '<p>Veterinärkartan.se samlar veterinärer och djurkliniker i %(N)s på ett och samma ställe, så att du snabbt hittar en som passar dig och ditt djur.</p>')
+    else: intro=('<p>Veterinärkartan.se samlar veterinärer och djurkliniker i Sverige. Vi har ännu ingen klinik registrerad i %(N)s kommun, men du kan söka bland <a href="/kommuner/">alla kommuner</a> för att hitta en klinik i närheten.</p>'
+        '<p>Driver du en klinik i %(N)s? <a href="/anslut-klinik/">Anslut din klinik</a> så syns den här.</p>')
     return (
     '<div class="seotext">'
-    '<h2>Letar du efter en veterinär eller djurklinik i %(N)s?</h2>'
-    '<p>Då har du kommit rätt! Veterinärkartan.se listar veterinärer och djurkliniker i %(N)s kommun. Här ser du kontaktuppgifter och kan besöka klinikernas webbplatser för att läsa mer, boka tid eller ringa.</p>'
-    '<p>Veterinärkartan.se samlar veterinärer och djurkliniker i %(N)s på ett och samma ställe, så att du snabbt hittar en som passar dig och ditt djur.</p>'
+    '<h2>Letar du efter en veterinär eller djurklinik i %(N)s?</h2>'+intro+
     '<h2>Hitta rätt veterinär i %(N)s</h2>'
     '<p>Det som är viktigt när du kontaktar en veterinär i %(N)s är att veterinären kan just ditt djur. Vissa veterinärer är specialiserade på mindre husdjur, och andra har bäst koll på större djur som hästar. Kontrollera på klinikens webbplats vilka djur de tar emot.</p>'
     '<h2>Hur bokar du veterinär i %(N)s?</h2>'
@@ -136,8 +146,32 @@ for k in KOM:
     intro=('<p class="lede">Här hittar du %d veterinärklinik%s i %s kommun.</p>'%(n,'er' if n!=1 else '',nm)) if n else ('<p class="lede">Vi har ännu ingen veterinärklinik registrerad i %s kommun.</p><p>Driver du en klinik här? <a href="/anslut-klinik/">Anslut din klinik</a> så syns den på sidan. Du kan också titta bland <a href="/kommuner/">alla kommuner</a>.</p>'%nm)
     st='<div class="stadstext"><p>%s</p></div>'%esc(k['stadstext']) if k.get('stadstext','').strip() else ''
     cards='<div class="cards">%s</div>'%''.join(clinic_card(c,k['slug']) for c in cl) if cl else ''
-    body=hero('Veterinär i %s'%nm)+'<div class="wrap content">'+intro+cards+st+(kommun_text(nm,n) if n else '')+aff_box('veterinar-online' if n==0 else '')+'<p class="small">Saknas din klinik eller stämmer inte uppgifterna? <a href="/anslut-klinik/">Skicka in en klinik eller rättning</a>.</p></div>'
-    page(path,'Veterinär %s – kliniker och kontakt | Veterinärkartan.se'%nm if n else 'Veterinär %s | Veterinärkartan.se'%nm,('Veterinär i %s: %d klinik%s med adress, telefon och webbplats.'%(nm,n,'er' if n!=1 else '')) if n else 'Veterinär i %s: ingen klinik registrerad ännu.'%nm,body,crumbs=[('Kommuner','/kommuner/'),(nm,None)],noindex=(n==0))
+    body=hero('Veterinär i %s'%nm)+'<div class="wrap content">'+intro+cards+st+kommun_text(nm,n)+aff_box('veterinar-online' if n==0 else '')+'<p class="small">Saknas din klinik eller stämmer inte uppgifterna? <a href="/anslut-klinik/">Skicka in en klinik eller rättning</a>.</p></div>'
+    page(path,'Veterinär %s – kliniker och kontakt | Veterinärkartan.se'%nm if n else 'Veterinär %s | Veterinärkartan.se'%nm,('Veterinär i %s: %d klinik%s med adress, telefon och webbplats.'%(nm,n,'er' if n!=1 else '')) if n else 'Veterinär i %s: ingen klinik registrerad ännu.'%nm,body,crumbs=[('Kommuner','/kommuner/'),(lan_short(k['lan']),LURL[k['lan']]),(nm,None)],noindex=(n==0))
+# ---------- län ----------
+def lan_text(l):
+    N=esc(lan_short(l))
+    return ('<div class="seotext">'
+    '<h2>Hitta veterinär i %(N)s</h2>'
+    '<p>Här samlar Veterinärkartan.se veterinärer och djurkliniker i %(N)s län. Välj kommun i listan ovan för att se klinikerna på just din ort, eller titta bland alla kliniker i länet.</p>'
+    '<h2>Så hittar du rätt veterinär i %(N)s</h2>'
+    '<p>Det viktigaste är att veterinären kan just ditt djur. Vissa kliniker tar bara emot smådjur som hundar och katter, andra har inriktning på hästar eller lantbruksdjur. Läs på klinikens webbplats eller ring och fråga innan du bokar.</p>'
+    '<h2>Bokning och priser</h2>'
+    '<p>Du bokar tid direkt hos kliniken, via dess webbplats, e-post eller telefon. Veterinärkartan.se tar inte emot bokningar. Det är fri prissättning, så klinikerna sätter sina egna priser och de kan skilja sig åt.</p>'
+    '<h2>Akut veterinär i %(N)s</h2>'
+    '<p>Behöver ditt djur akut hjälp? Kontakta en klinik eller jourhavande djurklinik i närheten så fort som möjligt, och ring gärna först så att du vet att de kan ta emot ditt djur.</p>'
+    '</div>')%{'N':N}
+for l,ks in sorted(LANS.items()):
+    nm=lan_short(l); ks=sorted(ks,key=lambda x:x['kommun'])
+    seen={}; 
+    for k in ks:
+        for c in BYK.get(k['slug'],[]): seen.setdefault(c['slug'],(c,k['slug']))
+    n=len(seen)
+    chips='<div class="chips">%s</div>'%''.join('<a href="/veterinarer/kommun/%s/">%s%s</a>'%(k['slug'],esc(k['kommun']),' (%d)'%len(BYK[k['slug']]) if BYK.get(k['slug']) else '') for k in ks)
+    cards='<h2>Kliniker i %s</h2><div class="cards">%s</div>'%(esc(nm),''.join(clinic_card(c,ks_) for c,ks_ in seen.values())) if n else ''
+    lede='<p class="lede">Här hittar du %d veterinärklinik%s i %s län, fördelat på %d kommuner.</p>'%(n,'er' if n!=1 else '',esc(nm),len(ks)) if n else '<p class="lede">Vi har ännu ingen klinik registrerad i %s län.</p>'%esc(nm)
+    body=hero('Veterinär i %s'%nm)+'<div class="wrap content">'+lede+'<h2>Välj kommun i %s län</h2>'%esc(nm)+chips+cards+lan_text(l)+aff_box('')+'<p class="small"><a href="/kommuner/">Alla kommuner</a> · <a href="/anslut-klinik/">Anslut din klinik</a></p></div>'
+    page(LURL[l],'Veterinär %s – kliniker i hela länet | Veterinärkartan.se'%nm,'Veterinär i %s: hitta veterinärkliniker i %d kommuner i %s län, med adress, telefon och webbplats.'%(nm,len(ks),nm),body,crumbs=[('Kommuner','/kommuner/'),(nm,None)],noindex=(n==0))
 # ---------- kliniker ----------
 for k in KL:
     nm=KN.get(k['kommun_slug'],''); path='/veterinarer/%s/'%k['slug']
@@ -152,10 +186,11 @@ for k in KL:
     body=hero(k['klinik'],'Veterinär i %s'%nm)+'<div class="wrap content"><table class="facts">%s</table>%s%s<p class="small">Uppgifterna kan ha ändrats, kontrollera med kliniken. Fel uppgifter? <a href="/anslut-klinik/">Meddela oss</a>. Senast uppdaterad %s.</p></div>'%(rows,'<h2>Om kliniken</h2><p>%s</p>'%esc(desc) if desc else '',oth,esc(k['verifierad']))
     page(path,'%s – veterinär i %s | Veterinärkartan.se'%(k['klinik'],nm),('%s i %s. %s'%(k['klinik'],nm,k['adress']+'. ' if k['adress'] else '')+(plain(desc,90) if desc else 'Kontaktuppgifter och information.'))[:158],body,schema=sch,crumbs=[('Kommuner','/kommuner/'),(nm,'/veterinarer/kommun/%s/'%k['kommun_slug']),(k['klinik'],None)])
 # ---------- listor ----------
+LCHIPS=''.join('<a href="%s">%s</a>'%(LURL[l],esc(lan_short(l))) for l in sorted(LANS))
 byl={}
 for k in sorted(KOM,key=lambda x:x['kommun']): byl.setdefault(k['kommun'][0].upper(),[]).append(k)
 lst=''.join('<h2>%s</h2><ul class="cols">%s</ul>'%(l,''.join('<li><a href="/veterinarer/kommun/%s/">%s</a> <span class="n">%s</span></li>'%(k['slug'],esc(k['kommun']),len(BYK.get(k['slug'],[])) or '') for k in ks)) for l,ks in byl.items())
-page('/kommuner/','Veterinär i alla Sveriges kommuner | Veterinärkartan.se','Hitta veterinär i din kommun. Alla 290 kommuner med veterinärkliniker, adress och telefon.',hero('Veterinär i din kommun','Välj kommun så ser du veterinärerna där')+'<div class="wrap content">'+lst+'</div>',crumbs=[('Kommuner',None)])
+page('/kommuner/','Veterinär i alla Sveriges kommuner | Veterinärkartan.se','Hitta veterinär i din kommun. Alla 290 kommuner med veterinärkliniker, adress och telefon.',hero('Veterinär i din kommun','Välj kommun så ser du veterinärerna där')+'<div class="wrap content"><h2>Välj län</h2><div class="chips">%s</div>'%LCHIPS+lst+'</div>',crumbs=[('Kommuner',None)])
 page('/veterinarer/','Alla veterinärkliniker | Veterinärkartan.se','Alla veterinärkliniker på Veterinärkartan, sorterade efter kommun.',hero('Alla veterinärkliniker')+'<div class="wrap content"><div class="cards">%s</div></div>'%''.join(clinic_card(k) for k in KL),crumbs=[('Kliniker',None)])
 # ---------- blogg ----------
 CATN={'hund':'Hund','katt':'Katt','hast':'Häst','kanin':'Kanin','recept':'Hundmat recept','nyheter':'Nyheter','okategoriserade':'Övrigt'}
@@ -203,6 +238,7 @@ home=('<section class="hero big"><div class="wrap"><h1>Hitta veterinär i din ko
  '<div class="search"><input id="q" type="search" placeholder="Skriv din kommun, till exempel Stockholm" autocomplete="off" aria-label="Sök kommun"><ul id="res"></ul></div></div></section>'
  '<section class="wrap content"><h2>Populära orter</h2><div class="chips">%s</div>'%''.join('<a href="/veterinarer/kommun/%s/">Veterinär %s</a>'%(s,KN[s]) for s in TOP if s in KN)
  +'<p><a href="/kommuner/">Visa alla %d kommuner</a></p>'%len(KOM)
+ +'<h2>Veterinär i ditt län</h2><div class="chips">%s</div>'%LCHIPS
  +'<h2>Senaste artiklarna</h2><div class="pgrid">%s</div>'%''.join(pcard(p) for p in POSTS[:6])
  +'<div class="cta"><h2>Driver du en veterinärklinik?</h2><p>Anslut din klinik gratis så hittar djurägare dig.</p><p><a class="btn" href="/anslut-klinik/">Anslut din klinik</a></p></div></section>'
  '<script>var K=%s;var q=document.getElementById("q"),r=document.getElementById("res");function n(s){return s.toLowerCase()}q.addEventListener("input",function(){var v=n(q.value.trim());r.innerHTML="";if(!v)return;K.filter(function(k){return n(k[0]).indexOf(v)===0}).slice(0,8).forEach(function(k){var li=document.createElement("li"),a=document.createElement("a");a.href="/veterinarer/kommun/"+k[1]+"/";a.textContent="Veterinär "+k[0];li.appendChild(a);r.appendChild(li)})});</script>'%search)
