@@ -1,0 +1,15 @@
+ErrorDocument 404 /404.html
+Options -Indexes
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+Redirect 301 /veterinarer/sprinkles-cupcakes-4 /veterinarer/ockelbo-veterinarpraktik/
+Redirect 301 /veterinarer/kommun/overtarnea /veterinarer/kommun/overtornea/
+Redirect 301 /nyhetsbrev /
+Redirect 301 /lediga-jobb-veterinarer /
+Redirect 301 /publicera-jobb-for-veterinarer /
+Redirect 301 /jobb-dashboard /
+Redirect 301 /login /
+Redirect 301 /search-for /
+Redirect 301 /sitemap_index.xml /sitemap.xml
+RedirectMatch 301 ^/produkt/.* /butik/
