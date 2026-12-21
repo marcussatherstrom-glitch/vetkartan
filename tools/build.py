@@ -101,6 +101,34 @@ def clean(b):
 def plain(b,n=160):
     t=re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>',' ',clean(b)))).strip()
     return t if len(t)<=n else t[:n].rsplit(' ',1)[0]+'…'
+
+def kommun_text(nm,n):
+    N=esc(nm)
+    return (
+    '<div class="seotext">'
+    '<h2>Letar du efter en veterinär eller djurklinik i %(N)s?</h2>'
+    '<p>Då har du kommit rätt! Veterinärkartan.se listar veterinärer och djurkliniker i %(N)s kommun. Här ser du kontaktuppgifter och kan besöka klinikernas webbplatser för att läsa mer, boka tid eller ringa.</p>'
+    '<p>Veterinärkartan.se samlar veterinärer och djurkliniker i %(N)s på ett och samma ställe, så att du snabbt hittar en som passar dig och ditt djur.</p>'
+    '<h2>Hitta rätt veterinär i %(N)s</h2>'
+    '<p>Det som är viktigt när du kontaktar en veterinär i %(N)s är att veterinären kan just ditt djur. Vissa veterinärer är specialiserade på mindre husdjur, och andra har bäst koll på större djur som hästar. Kontrollera på klinikens webbplats vilka djur de tar emot.</p>'
+    '<h2>Hur bokar du veterinär i %(N)s?</h2>'
+    '<p>Du väljer den klinik som passar dig bäst, till exempel utifrån vilken som ligger närmast dig. Sedan bokar du tid genom att besöka klinikens hemsida, skicka e-post eller ringa kliniken.</p>'
+    '<p>Vi på Veterinärkartan.se tar inte emot bokningar för veterinärbesök.</p>'
+    '<h2>Vad kostar ett veterinärbesök i %(N)s?</h2>'
+    '<p>Det råder fri prissättning för besök hos veterinären, vilket betyder att klinikerna själva sätter sina priser. Därför kan priserna skilja sig åt beroende på vilken veterinär du väljer.</p>'
+    '<p>När du bokar tid hos en klinik i %(N)s betalar du som vanligt hos kliniken. Veterinärkartan.se kommer aldrig att be dig lämna ut några betal- eller personuppgifter.</p>'
+    '<h2>Att tänka på före ett veterinärbesök</h2>'
+    '<p>Inför ett veterinärbesök kan det vara mycket att hålla koll på som djurägare. Skriv gärna upp dina frågor i förväg och ta med dem till veterinären.</p>'
+    '<ul><li>Har du besökt en veterinär tidigare, anteckna eventuella mediciner och allergier som ditt djur har.</li>'
+    '<li>Har du hittat knölar på ditt djur kan det vara bra att märka ut dem redan hemma, eftersom de kan vara svåra att hitta under besöket när djuret är stressat. Använd en penna eller klipp bort päls på området där knölen sitter.</li>'
+    '<li>Husdjur som hundar och katter kan bli stressade inför ett besök. Försök att lugna ditt djur så gott det går och undvik att själv bli stressad, eftersom djuret märker av det.</li>'
+    '<li>För katter kan det vara bra att ställa fram buren någon dag tidigare, så att katten hinner vänja sig.</li>'
+    '<li>För hundar kan det vara bra att gå en promenad före besöket, så att hunden inte har för mycket energi, och att låta hunden vara lite hungrig före och under besöket.</li>'
+    '<li>Gör inget som du vet att ditt djur inte uppskattar före besöket. Om din hund eller katt till exempel inte gillar att få klorna klippta, gör inte det före besöket.</li>'
+    '<li>Vet du att ditt djur brukar bli stressat hos veterinären kan du be veterinären skriva ut något lugnande, så att besöket blir hanterbart för både dig och djuret.</li></ul>'
+    '<h2>Akut veterinärbesök i %(N)s</h2>'
+    '<p>Behöver ditt djur komma till en veterinär akut i %(N)s, till exempel efter en allvarlig olycka eller om djuret mår dåligt? Då hänvisar vi dig till jourhavande djurklinik i ditt närområde. Vissa veterinärer har öppet även på obekväma tider som kvällar och helger, och en del dygnet runt. Kontakta kliniken först så att du vet att de kan ta emot ditt djur.</p>'
+    '</div>')%{'N':N}
 # ---------- kommuner ----------
 for k in KOM:
     cl=BYK.get(k['slug'],[]); n=len(cl); nm=k['kommun']
@@ -108,7 +136,7 @@ for k in KOM:
     intro=('<p class="lede">Här hittar du %d veterinärklinik%s i %s kommun.</p>'%(n,'er' if n!=1 else '',nm)) if n else ('<p class="lede">Vi har ännu ingen veterinärklinik registrerad i %s kommun.</p><p>Driver du en klinik här? <a href="/anslut-klinik/">Anslut din klinik</a> så syns den på sidan. Du kan också titta bland <a href="/kommuner/">alla kommuner</a>.</p>'%nm)
     st='<div class="stadstext"><p>%s</p></div>'%esc(k['stadstext']) if k.get('stadstext','').strip() else ''
     cards='<div class="cards">%s</div>'%''.join(clinic_card(c,k['slug']) for c in cl) if cl else ''
-    body=hero('Veterinär i %s'%nm)+'<div class="wrap content">'+intro+cards+st+aff_box('veterinar-online' if n==0 else '')+'<p class="small">Saknas din klinik eller stämmer inte uppgifterna? <a href="/anslut-klinik/">Skicka in en klinik eller rättning</a>.</p></div>'
+    body=hero('Veterinär i %s'%nm)+'<div class="wrap content">'+intro+cards+st+(kommun_text(nm,n) if n else '')+aff_box('veterinar-online' if n==0 else '')+'<p class="small">Saknas din klinik eller stämmer inte uppgifterna? <a href="/anslut-klinik/">Skicka in en klinik eller rättning</a>.</p></div>'
     page(path,'Veterinär %s – kliniker och kontakt | Veterinärkartan.se'%nm if n else 'Veterinär %s | Veterinärkartan.se'%nm,('Veterinär i %s: %d klinik%s med adress, telefon och webbplats.'%(nm,n,'er' if n!=1 else '')) if n else 'Veterinär i %s: ingen klinik registrerad ännu.'%nm,body,crumbs=[('Kommuner','/kommuner/'),(nm,None)],noindex=(n==0))
 # ---------- kliniker ----------
 for k in KL:

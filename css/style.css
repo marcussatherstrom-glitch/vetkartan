@@ -20,3 +20,5 @@ footer{background:var(--gd);color:#dbe8f7;padding:30px 0;margin-top:40px}footer 
 @media(max-width:700px){.hero h1,.hero.big h1{font-size:28px}}
 
 .flogo{margin:0 0 10px}.flogo img{height:40px;width:auto;filter:brightness(0) invert(1)}
+
+.seotext{margin-top:34px;padding-top:6px;border-top:1px solid #dde8f4}.seotext h2{font-size:21px}
