@@ -13,3 +13,10 @@ Redirect 301 /login /
 Redirect 301 /search-for /
 Redirect 301 /sitemap_index.xml /sitemap.xml
 RedirectMatch 301 ^/produkt/.* /butik/
+# Testdomänen ska inte indexeras
+SetEnvIfNoCase Host ^test\. NOINDEX
+<IfModule mod_headers.c>
+Header set X-Robots-Tag "noindex, nofollow" env=NOINDEX
+</IfModule>
+RewriteCond %{HTTP_HOST} ^test\. [NC]
+RewriteRule ^robots\.txt$ /robots-test.txt [L]
