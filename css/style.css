@@ -18,3 +18,5 @@ a{color:var(--g)}img{max-width:100%;height:auto}.wrap{max-width:1040px;margin:0 
 .price{font-weight:700;color:var(--gd);margin:4px 0}.prod p{margin:6px 0}
 footer{background:var(--gd);color:#dbe8f7;padding:30px 0;margin-top:40px}footer a{color:#fff}footer .small{color:#b7cde8}
 @media(max-width:700px){.hero h1,.hero.big h1{font-size:28px}}
+
+.flogo{margin:0 0 10px}.flogo img{height:40px;width:auto;filter:brightness(0) invert(1)}

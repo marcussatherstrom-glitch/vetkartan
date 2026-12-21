@@ -44,10 +44,10 @@ def page(path,title,desc,body,schema=None,crumbs=None,noindex=False,og_img=''):
     write(path,'''<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>%s</title><meta name="description" content="%s">%s<link rel="canonical" href="%s">
 <meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:type" content="website"><meta property="og:locale" content="sv_SE">%s
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/style.css">%s</head><body>
-<header class="top"><div class="wrap"><a class="logo" href="/"><img src="/img/logo.png" alt="Veterinärkartan.se" width="104" height="40"></a><nav class="main">%s</nav></div></header>
+<link rel="icon" href="/favicon.png" sizes="48x48" type="image/png"><link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/css/style.css">%s</head><body>
+<header class="top"><div class="wrap"><a class="logo" href="/"><img src="/img/logo.png" alt="Veterinärkartan.se" width="105" height="40"></a><nav class="main">%s</nav></div></header>
 <main>%s%s</main>
-<footer><div class="wrap"><p><b>Veterinärkartan.se</b> hjälper djurägare att hitta veterinär i sin kommun. Drivs av Molto Digital Handelsbolag.</p>
+<footer><div class="wrap"><p class="flogo"><img src="/img/logo.png" alt="Veterinärkartan.se" width="105" height="40" loading="lazy"></p><p><b>Veterinärkartan.se</b> hjälper djurägare att hitta veterinär i sin kommun. Drivs av Molto Digital Handelsbolag.</p>
 <p class="small">Vissa länkar på sajten är annonslänkar (märkta som sponsrade). Om du köper eller ansöker via en sådan länk kan Veterinärkartan få ersättning, utan extra kostnad för dig. Uppgifter om kliniker kan ändras, kontrollera alltid med kliniken.</p>
 <p class="small"><a href="/kommuner/">Alla kommuner</a> · <a href="/anslut-klinik/">Anslut din klinik</a> · <a href="/kontakta-oss/">Kontakta oss</a></p></div></footer></body></html>'''%(
         esc(title),esc(desc),'<meta name="robots" content="noindex,follow">' if noindex else '',canon,esc(title),esc(desc),og,ldh,nav,bc,body))
