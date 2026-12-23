@@ -175,6 +175,7 @@ for l,ks in sorted(LANS.items()):
 # ---------- kliniker ----------
 for k in KL:
     nm=KN.get(k['kommun_slug'],''); path='/veterinarer/%s/'%k['slug']
+    MAPJS=("<script>document.querySelectorAll('.mapbox .mapbtn').forEach(function(b){b.addEventListener('click',function(){var m=b.parentNode,f=document.createElement('iframe');f.src=m.getAttribute('data-src');f.loading='lazy';f.title='Karta';f.setAttribute('referrerpolicy','no-referrer-when-downgrade');m.insertBefore(f,m.firstChild);b.style.display='none'})})</script>") if k['adress'] else ''
     rows=''.join('<tr><th>%s</th><td>%s</td></tr>'%(a,b) for a,b in [('Adress',esc(k['adress'])),('Telefon','<a href="tel:%s">%s</a>'%(re.sub(r'[^\d+]','',k['telefon']),esc(k['telefon'])) if k['telefon'] else ''),('Webbplats','<a href="%s" rel="nofollow noopener" target="_blank">%s</a>'%(esc(ext(k['webb'])),esc(re.sub(r'^https?://(www\.)?','',k['webb']).rstrip('/'))) if k['webb'] else ''),('E-post','<a href="mailto:%s">%s</a>'%(esc(k['epost']),esc(k['epost'])) if k['epost'] else ''),('Kommun','<a href="/veterinarer/kommun/%s/">%s</a>'%(k['kommun_slug'],esc(nm)))] if b)
     others=[c for c in BYK.get(k['kommun_slug'],[]) if c['slug']!=k['slug']][:4]
     oth='<h2>Fler veterinärer i %s</h2><div class="cards">%s</div>'%(esc(nm),''.join(clinic_card(c) for c in others)) if others else ''
@@ -183,7 +184,10 @@ for k in KL:
     if k['adress']: sch["address"]={"@type":"PostalAddress","streetAddress":k['adress'],"addressCountry":"SE"}
     if k['telefon']: sch["telephone"]=k['telefon']
     if k['beskrivning']: sch["description"]=k['beskrivning'][:300]
-    body=hero(k['klinik'],'Veterinär i %s'%nm)+'<div class="wrap content"><table class="facts">%s</table>%s%s<p class="small">Uppgifterna kan ha ändrats, kontrollera med kliniken. Fel uppgifter? <a href="/anslut-klinik/">Meddela oss</a>. Senast uppdaterad %s.</p></div>'%(rows,'<h2>Om kliniken</h2><p>%s</p>'%esc(desc) if desc else '',oth,esc(k['verifierad']))
+    from urllib.parse import quote_plus
+    mapq=quote_plus('%s, %s, Sverige'%(k['klinik'],k['adress'])) if k['adress'] else ''
+    mapbox=('<div class="mapbox" data-src="https://www.google.com/maps?q=%s&amp;output=embed"><button type="button" class="btn mapbtn">Visa karta</button> <a class="btn btn-out" href="https://www.google.com/maps/dir/?api=1&amp;destination=%s" rel="nofollow noopener" target="_blank">Vägbeskrivning</a><p class="small">När du klickar på Visa karta laddas en karta från Google Maps. Google kan då sätta cookies.</p></div>'%(mapq,mapq)) if mapq else ''
+    body=hero(k['klinik'],'Veterinär i %s'%nm)+'<div class="wrap content"><table class="facts">%s</table>%s%s%s%s<p class="small">Uppgifterna kan ha ändrats, kontrollera med kliniken. Fel uppgifter? <a href="/anslut-klinik/">Meddela oss</a>. Senast uppdaterad %s.</p></div>'%(rows,mapbox,'<h2>Om kliniken</h2><p>%s</p>'%esc(desc) if desc else '',oth,MAPJS,esc(k['verifierad']))
     page(path,'%s – veterinär i %s | Veterinärkartan.se'%(k['klinik'],nm),('%s i %s. %s'%(k['klinik'],nm,k['adress']+'. ' if k['adress'] else '')+(plain(desc,90) if desc else 'Kontaktuppgifter och information.'))[:158],body,schema=sch,crumbs=[('Kommuner','/kommuner/'),(nm,'/veterinarer/kommun/%s/'%k['kommun_slug']),(k['klinik'],None)])
 # ---------- listor ----------
 LCHIPS=''.join('<a href="%s">%s</a>'%(LURL[l],esc(lan_short(l))) for l in sorted(LANS))
