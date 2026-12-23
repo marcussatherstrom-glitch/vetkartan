@@ -1,4 +1,5 @@
 ErrorDocument 404 /404.html
+ErrorDocument 403 /404.html
 Options -Indexes
 RewriteEngine On
 RewriteCond %{HTTPS} !=on
@@ -20,6 +21,7 @@ Redirect 301 /veterinarer/kommun/nossebro /veterinarer/kommun/essunga/
 Redirect 301 /veterinarer/kommun/hammerdal /veterinarer/kommun/stromsund/
 Redirect 301 /veterinarer/kommun/orbyhus /veterinarer/kommun/tierp/
 Redirect 301 /veterinarer/kommun/saknar-du-en-klinik-i-denna-kommun /kommuner/
+RedirectMatch 301 ^/veterinarer/(lan|kommun)/?$ /kommuner/
 RedirectMatch 301 ^/produkt/.* /butik/
 RedirectMatch 301 ^/listing-pricing-plan/.* /anslut-klinik/
 RedirectMatch 301 ^/ninja-table/.* /
